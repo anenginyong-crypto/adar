@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pernikahan Arif & Aisyah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-[#FAFAFA] text-stone-900 overflow-x-hidden">
+
+    <!-- Hero Section -->
+    <header class="relative h-screen flex flex-col items-center justify-center text-white text-center">
+        <div class="absolute inset-0 bg-black/50 z-10"></div>
+        <img src="https://lh3.googleusercontent.com/d/15wlsAeE_LozEMuPTx5o-eMGeLbgsSoYj" alt="Background Pengantin" class="absolute inset-0 w-full h-full object-cover">
+        <div class="relative z-20 reveal active px-4">
+            <p class="uppercase tracking-[0.4em] text-sm mb-6 opacity-90">The Wedding Of</p>
+            <h1 class="text-6xl md:text-8xl font-bold mb-6">Arif & Aisyah</h1>
+            <p class="text-lg italic font-light">13 September 2026</p>
+        </div>
+    </header>
+
+    <!-- Ucapan Section -->
+    <section class="py-24 px-6 max-w-2xl mx-auto text-center reveal">
+        <h2 class="text-3xl mb-8">Undangan Spesial</h2>
+        <p class="text-stone-700 leading-relaxed text-lg">
+            "Tanpa mengurangi rasa hormat, izinkan kami mengundang Anda untuk menjadi bagian dari momen istimewa dalam perjalanan hidup kami. Dengan penuh kebahagiaan, kami bermaksud menyelenggarakan pernikahan kami."
+        </p>
+    </section>
+
+    <!-- Countdown Section -->
+    <section class="py-20 bg-stone-900 text-white reveal">
+        <div id="countdown" class="flex justify-center gap-8 md:gap-16">
+            <div class="flex flex-col items-center"><span id="days" class="text-4xl md:text-5xl font-bold">00</span><span class="text-xs uppercase mt-2 tracking-widest">Hari</span></div>
+            <div class="flex flex-col items-center"><span id="hours" class="text-4xl md:text-5xl font-bold">00</span><span class="text-xs uppercase mt-2 tracking-widest">Jam</span></div>
+            <div class="flex flex-col items-center"><span id="minutes" class="text-4xl md:text-5xl font-bold">00</span><span class="text-xs uppercase mt-2 tracking-widest">Menit</span></div>
+        </div>
+    </section>
+
+    <!-- Detail Pernikahan -->
+    <section class="py-20 px-6 max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+        <div class="border border-stone-200 p-10 text-center reveal shadow-sm hover:shadow-md transition">
+            <h3 class="text-2xl font-bold mb-4">Akad Nikah</h3>
+            <p class="mb-2">08:00 WIB</p>
+            <p class="font-semibold text-stone-600 italic">Gedung Asrama Haji</p>
+        </div>
+        <div class="border border-stone-200 p-10 text-center reveal shadow-sm hover:shadow-md transition">
+            <h3 class="text-2xl font-bold mb-4">Resepsi</h3>
+            <p class="mb-2">Setelah Akad</p>
+            <p class="font-semibold text-stone-600 italic">Gedung Asrama Haji</p>
+        </div>
+    </section>
+
+    <!-- Google Maps -->
+    <section class="py-10 px-6 reveal">
+        <div class="max-w-4xl mx-auto h-96 w-full bg-stone-200 rounded-lg shadow-inner flex items-center justify-center">
+            <p class="text-stone-500 italic">Peta Lokasi Gedung Asrama Haji</p>
+        </div>
+    </section>
+
+    <!-- Audio Player -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <audio id="bg-audio" loop>
+            <source src="https://cdn.pixabay.com/download/audio/2026/02/19/audio_d221a9632c.mp3?filename=prettyjohn1-wedding-487335.mp3" type="audio/mpeg">
+        </audio>
+        <button id="play-btn" class="bg-white text-black p-4 rounded-full shadow-2xl hover:scale-105 transition border border-stone-200">
+            🎶
+        </button>
+    </div>
+
+    <script type="module">
+        // Firestore initialization
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+  apiKey: "AIzaSyCNrFVNyZ5oZ7BAx0hK77Twd3kHIEFFC4c",
+  authDomain: "undangan-online-daf3c.firebaseapp.com",
+  projectId: "undangan-online-daf3c",
+  storageBucket: "undangan-online-daf3c.firebasestorage.app",
+  messagingSenderId: "141126851292",
+  appId: "1:141126851292:web:3c5e53b397818e2efff219",
+  measurementId: "G-3PDZEPRYMC"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function addGuestMessage(name, message) {
+            try {
+                const docRef = await addDoc(collection(db, "guestbook"), {
+                    name,
+                    message,
+                    createdAt: new Date()
+                });
+                console.log("Guest message saved with ID:", docRef.id);
+            } catch (error) {
+                console.error("Error adding guest message:", error);
+            }
+        }
+
+        async function loadGuestMessages() {
+            const querySnapshot = await getDocs(collection(db, "guestbook"));
+            querySnapshot.forEach((doc) => {
+                console.log(doc.id, "=>", doc.data());
+            });
+        }
+
+        // Contoh panggilan:
+        // addGuestMessage('Arif', 'Selamat menempuh hidup baru!');
+        // loadGuestMessages();
+    </script>
+
+    <script>
+        // Animasi Scroll
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) el.classList.add('active');
+            });
+        });
+
+        // Countdown
+        const target = new Date("2026-09-13T08:00:00").getTime();
+        function tick() {
+            const now = new Date().getTime();
+            const gap = target - now;
+            document.getElementById('days').innerText = String(Math.floor(gap / (1000*60*60*24))).padStart(2, '0');
+            document.getElementById('hours').innerText = String(Math.floor((gap % (1000*60*60*24)) / (1000*60*60))).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(Math.floor((gap % (1000*60*60)) / (1000*60))).padStart(2, '0');
+        }
+        setInterval(tick, 1000); tick();
+
+        // Audio
+        const audio = document.getElementById('bg-audio');
+        const btn = document.getElementById('play-btn');
+        btn.onclick = () => {
+            if (audio.paused) { audio.play(); btn.innerText = "⏸"; }
+            else { audio.pause(); btn.innerText = "🎶"; }
+        };
+    </script>
+</body>
+</html>
